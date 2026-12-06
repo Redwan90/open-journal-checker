@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0 — 2026-12-07
+
+- Add an optional `manuscriptLanguages` setting to `journal-settings.json` so a journal can limit the manuscript-language choices, for example `["en", "ar", "tr"]` (codes `en`, `ar`, `tr`, `ku`, `ku-Arab`). The list keeps the journal's order and its first language is the default, including on load and after Clear entries. Unknown codes and duplicates are ignored; a missing or empty list keeps all five.
+
 ## 1.5.0 — 2026-12-07
 
 - Add an optional `interfaceLanguages` setting to `journal-settings.json` so a journal can offer only some interface languages, for example `["en", "ar", "tr"]`. Unknown codes are ignored; a missing or empty list keeps all four. With one language, the language menu is hidden. The manuscript-language choice is unchanged.

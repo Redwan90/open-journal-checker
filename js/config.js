@@ -1,8 +1,10 @@
 // Copyright 2026 Ridwan Shamoun. Licensed under the Apache License, Version 2.0.
 export const INTERFACE_LANGUAGES = Object.freeze(['en', 'ar', 'ku', 'tr']);
+export const MANUSCRIPT_LANGUAGES = Object.freeze(['en', 'ar', 'tr', 'ku', 'ku-Arab']);
 export const DEFAULT_CONFIG = Object.freeze({
   schemaVersion: 1,
   interfaceLanguages: INTERFACE_LANGUAGES,
+  manuscriptLanguages: MANUSCRIPT_LANGUAGES,
   translations: {},
   journalName: 'Open Journal Demo',
   journalShortName: 'OJD',
@@ -84,6 +86,11 @@ export function normalizeConfig(input = {}) {
   const offered = Array.isArray(input.interfaceLanguages) ? input.interfaceLanguages : INTERFACE_LANGUAGES;
   cfg.interfaceLanguages = INTERFACE_LANGUAGES.filter(code => offered.includes(code));
   if (!cfg.interfaceLanguages.length) cfg.interfaceLanguages = [...INTERFACE_LANGUAGES];
+  // Manuscript languages offered for keyword order and comparisons, in the journal's order:
+  // the first is the default. Unknown codes and duplicates are dropped.
+  const accepted = Array.isArray(input.manuscriptLanguages) ? input.manuscriptLanguages : MANUSCRIPT_LANGUAGES;
+  cfg.manuscriptLanguages = [...new Set(accepted.filter(code => MANUSCRIPT_LANGUAGES.includes(code)))];
+  if (!cfg.manuscriptLanguages.length) cfg.manuscriptLanguages = [...MANUSCRIPT_LANGUAGES];
   // Bind translations to exact source wording so edits cannot reuse stale consent text.
   const sources = { name:[cfg.journalName], guidance:[cfg.extraGuidance], article:cfg.articleTypes,
     subject:cfg.subjects.map(s => s.name), confirmation:cfg.confirmations };
