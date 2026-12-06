@@ -24,6 +24,7 @@ function persistConfig(remove = false) {
 let config;
 try { config = normalizeConfig(JSON.parse(storedConfig() || '{}')); } catch { config = normalizeConfig(); }
 let configRevision = 0;
+let hostedRevision = -1; // Revision produced by the startup hosted-preset load, if any.
 let language = 'en';
 let ocrController = null, ocrFile = null, ocrStatus = null, ocrProgress = null;
 let fileSummary = null;
@@ -398,7 +399,11 @@ function attach() {
   $('config-export').addEventListener('click',()=>download('journal-settings.json',JSON.stringify(config,null,2),'application/json'));
   $('config-reset').addEventListener('click',async()=>{
     // Reset returns to the host-provided journal preset when one is deployed, otherwise to the demo.
+    const revision = configRevision;
     const hosted = await fetchHostedConfig();
+    // A save, import or reset made while the preset was loading is newer; keep it.
+    // The startup hosted load is the only change a pending reset may pass over.
+    if (revision !== configRevision && configRevision !== hostedRevision) return;
     replaceConfig(hosted || DEFAULT_CONFIG); const saved=persistConfig(true); openSettings(); renderJournal();update();flash(label(saved ? 'reset' : 'storageUnavailable'),!saved);
   });
   $('config-import-trigger').addEventListener('click',()=>$('config-import').click());
@@ -414,8 +419,10 @@ async function fetchHostedConfig() {
   try {
     const response = await fetch('./journal-settings.json', { cache: 'no-store' });
     if (!response.ok) return null;
-    return await response.json();
-  } catch { return null; /* Static host has no JSON configuration; use the built-in demo. */ }
+    const hosted = await response.json();
+    normalizeConfig(hosted); // Reject an invalid preset here so callers fall back safely.
+    return hosted;
+  } catch { return null; /* No usable hosted configuration; use the built-in demo. */ }
 }
 async function loadHostedConfig() {
   if (storedConfig()) return; // Local editor overrides a deployed preset.
@@ -423,6 +430,7 @@ async function loadHostedConfig() {
   const hosted = await fetchHostedConfig();
   if (!hosted || revision !== configRevision || storedConfig()) return;
   replaceConfig(hosted);
+  hostedRevision = configRevision;
   renderJournal(); update();
 }
 attach(); updateLanguage('en'); loadHostedConfig();

@@ -131,6 +131,31 @@ test('Reset during hosted loading applies the hosted preset and requires renewed
   assert.equal(a.confirmed(),0);
 });
 
+test('A pending reset does not overwrite a newer save or import',async()=>{
+  for(const action of ['save','import']) {
+    let resolve;
+    const pending=new Promise(r=>{resolve=r;});
+    const a=app(async()=>({ok:true,json:()=>pending})); a.seed();
+    const resetting=a.node('config-reset').listeners.click(); await Promise.resolve();
+    if(action==='save') a.save(['Local declaration']);
+    else await a.node('config-import').listeners.change({target:{files:[{size:50,text:async()=>'{"confirmations":["Imported declaration"]}'}],value:'config.json'}});
+    const expected=a.run('config.confirmations[0]');
+    resolve({confirmations:['Hosted declaration']}); await resetting;
+    assert.equal(a.run('config.confirmations[0]'),expected,action);
+  }
+});
+
+for(const invalid of [[], 'text', 42]) {
+  test(`Invalid hosted configuration ${JSON.stringify(invalid)} falls back to the demo without breaking Reset or startup`,async()=>{
+    const a=app(async()=>({ok:true,json:async()=>invalid})); a.seed();
+    await a.run('loadHostedConfig()');
+    assert.equal(a.run('config.confirmations[0]'),'Original declaration');
+    await a.node('config-reset').listeners.click();
+    assert.equal(a.confirmed(),0);
+    assert.equal(a.run('config.confirmations[0]'),DEFAULT_CONFIG.confirmations[0]);
+  });
+}
+
 test('Hosted JSON respects a storage override created by another tab',async()=>{
   let resolve, stored=null;
   const pending=new Promise(r=>{resolve=r;});
