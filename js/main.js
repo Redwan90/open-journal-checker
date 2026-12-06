@@ -90,7 +90,19 @@ function setJournalHome(url) {
   if (safe) { a.href = safe; a.title = label('journalWebsiteLabel').replace('↗', '').trim(); }
   else { a.removeAttribute('href'); a.removeAttribute('title'); }
 }
+// Offer only the interface languages the journal configured; switch away from a removed one.
+let allLanguageChoices = null;
+function renderLanguageChoices() {
+  const select = $('language'); if (!select.options) return;
+  allLanguageChoices ??= [...select.options].map(o => [o.value, o.textContent]);
+  const offered = config.interfaceLanguages;
+  select.replaceChildren(...allLanguageChoices.filter(([code]) => offered.includes(code)).map(([code, name]) => new Option(name, code)));
+  select.hidden = offered.length < 2;
+  select.value = language;
+}
 function renderJournal() {
+  if (!config.interfaceLanguages.includes(language)) { updateLanguage(config.interfaceLanguages[0]); return; }
+  renderLanguageChoices();
   document.documentElement.style.setProperty('--accent', config.accent);
   $('journal-name').textContent = journalLabel('name', config.journalName);
   $('guidance').textContent = journalLabel('guidance', config.extraGuidance);
@@ -358,6 +370,7 @@ function saveSettings(e) {
   proposed.confirmations = f.confirmations.value.split(/\r?\n/);
   captureTranslations();
   proposed.translations = translationDraft;
+  proposed.interfaceLanguages = config.interfaceLanguages; // Set in journal-settings.json; kept on save.
   replaceConfig(proposed);
   const saved = persistConfig();
   $('settings-dialog').close(); renderJournal(); update(); flash(label(saved ? 'saved' : 'storageUnavailable'), !saved);

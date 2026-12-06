@@ -2,7 +2,7 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://opensource.org/license/apache-2.0)
 
-**Version 1.4.2** · [Release notes](CHANGELOG.md)
+**Version 1.5.0** · [Release notes](CHANGELOG.md)
 
 **A configurable, privacy-first manuscript preparation and submission-readiness checker for scholarly journals.** Created by [Ridwan Shamoun](https://ridwanmarqas.com/).
 
@@ -31,7 +31,7 @@ Run the application locally with `python3 -m http.server 8000` or enable GitHub 
 
 ## Quick start (no dependencies)
 
-1. Download the ready-to-deploy `open-journal-checker-1.4.2.zip` from [Releases](https://github.com/Redwan90/open-journal-checker/releases/latest), or clone the source repository. The ready-to-deploy ZIP includes PDF.js; the source preview uses its pinned CDN.
+1. Download the ready-to-deploy `open-journal-checker-1.5.0.zip` from [Releases](https://github.com/Redwan90/open-journal-checker/releases/latest), or clone the source repository. The ready-to-deploy ZIP includes PDF.js; the source preview uses its pinned CDN.
 2. Run `python3 -m http.server 8000` from the repository directory.
 3. Open `http://localhost:8000` in a modern browser.
 4. Click **Journal settings** and customize your journal details.
@@ -148,6 +148,8 @@ Exported settings include an optional `translations` object. Its keys are `en`, 
   }
 }
 ```
+
+To offer only some interface languages, add `"interfaceLanguages": ["en", "ar", "tr"]` (any of `en`, `ar`, `ku`, `tr`). The menu then lists only those languages, and it is hidden when only one remains. Unknown codes are ignored, and a missing or empty list keeps all four. This setting is edited in the JSON file, not in the settings dialog, and saving settings keeps it. It does not change the manuscript-language choice.
 
 The same format works in hosted `journal-settings.json`. Existing settings files without translations continue to work. Imports are limited to 1 MB and translations are bounded to the corresponding field lengths; unsupported languages and translations without matching original wording are ignored. Report JSON keeps canonical manuscript selections, adds the translation snapshot in `journalTranslations`, and includes `sourceDescription` alongside each translated declaration description.
 

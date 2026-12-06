@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0 — 2026-12-07
+
+- Add an optional `interfaceLanguages` setting to `journal-settings.json` so a journal can offer only some interface languages, for example `["en", "ar", "tr"]`. Unknown codes are ignored; a missing or empty list keeps all four. With one language, the language menu is hidden. The manuscript-language choice is unchanged.
+
 ## 1.4.2 — 2026-12-07
 
 - Reset now restores the host-provided `journal-settings.json` when one is deployed, instead of switching a journal's checker to the demo rules and links until the page is reloaded. Without a hosted preset, Reset still restores the demo.
