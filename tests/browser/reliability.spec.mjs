@@ -33,7 +33,7 @@ test('Blocked browser storage still permits hosted defaults and session settings
   await page.locator('#config-import').setInputFiles({name:'journal.json',mimeType:'application/json',buffer:Buffer.from('{"journalName":"Imported session journal"}')});
   await expect(page.locator('#journal-name')).toHaveText('Imported session journal');
   await page.locator('#config-reset').click();
-  await expect(page.locator('#journal-name')).toHaveText('Open Journal Demo');
+  await expect(page.locator('#journal-name')).toHaveText('Hosted defaults');
   expect(errors).toEqual([]);
 });
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2 — 2026-12-07
+
+- Reset now restores the host-provided `journal-settings.json` when one is deployed, instead of switching a journal's checker to the demo rules and links until the page is reloaded. Without a hosted preset, Reset still restores the demo.
+- Show the journal name larger in the header and make it the link back to the journal website. Without a valid website URL, the name stays plain text.
+- Correct the version shown at the top of the README.
+
 ## 1.4.1 — 2026-11-24
 
 - Add portable Northern Kurdish Latin primary-letter ordering so Chrome and Edge no longer depend on missing native Kurdish collation data. Handle Hawar letter distinctions, Unicode decomposition, case and CLDR alternative spellings while preserving original input.

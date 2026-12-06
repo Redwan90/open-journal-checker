@@ -2,7 +2,7 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://opensource.org/license/apache-2.0)
 
-**Version 1.1.0** · [Release notes](CHANGELOG.md)
+**Version 1.4.2** · [Release notes](CHANGELOG.md)
 
 **A configurable, privacy-first manuscript preparation and submission-readiness checker for scholarly journals.** Created by [Ridwan Shamoun](https://ridwanmarqas.com/).
 
@@ -31,7 +31,7 @@ Run the application locally with `python3 -m http.server 8000` or enable GitHub 
 
 ## Quick start (no dependencies)
 
-1. Download the ready-to-deploy `open-journal-checker-1.1.0.zip` from [Releases](https://github.com/Redwan90/open-journal-checker/releases/latest), or clone the source repository. The ready-to-deploy ZIP includes PDF.js; the source preview uses its pinned CDN.
+1. Download the ready-to-deploy `open-journal-checker-1.4.2.zip` from [Releases](https://github.com/Redwan90/open-journal-checker/releases/latest), or clone the source repository. The ready-to-deploy ZIP includes PDF.js; the source preview uses its pinned CDN.
 2. Run `python3 -m http.server 8000` from the repository directory.
 3. Open `http://localhost:8000` in a modern browser.
 4. Click **Journal settings** and customize your journal details.
@@ -108,7 +108,7 @@ Word counts keep combining accents and vowel marks attached to their letters. Ke
 
 This is **self-reported preparation**, not a scientific or editorial quality metric. Scope matching uses simple keyword patterns and can produce false positives/negatives. Heading detection recognizes common English, Arabic, Kurdish (Arabic and Latin scripts) and Turkish labels and works best on text-based files. It accepts numbered headings and colon-separated inline text; extraction order, uncommon wording and damaged font mappings can still prevent detection. Scanned PDFs may contain no extractable text.
 
-Saving, importing, resetting, or loading a hosted journal configuration clears all author confirmations, even if the declaration wording is unchanged. Authors must review and confirm the active journal rules again. Changing the interface language preserves confirmations.
+**Reset** restores the hosted `journal-settings.json` when one is deployed, and the built-in demo otherwise. Saving, importing, resetting, or loading a hosted journal configuration clears all author confirmations, even if the declaration wording is unchanged. Authors must review and confirm the active journal rules again. Changing the interface language preserves confirmations.
 
 A hosted configuration that finishes loading after a local save, import or reset is ignored. If browser storage is blocked or full, settings still apply to the current session and a notice explains that they could not be persisted.
 
