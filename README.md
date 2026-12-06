@@ -151,7 +151,7 @@ Exported settings include an optional `translations` object. Its keys are `en`, 
 
 To offer only some interface languages, add `"interfaceLanguages": ["en", "ar", "tr"]` (any of `en`, `ar`, `ku`, `tr`). The menu then lists only those languages, and it is hidden when only one remains. Unknown codes are ignored, and a missing or empty list keeps all four. This setting is edited in the JSON file, not in the settings dialog, and saving settings keeps it. It does not change the manuscript-language choice.
 
-To limit the **Manuscript language** choices, add `"manuscriptLanguages": ["en", "ar", "tr"]` (any of `en`, `ar`, `tr`, `ku` for Kurdish Latin script, `ku-Arab` for Kurdish Arabic script). The first listed language is the default, also after **Clear entries**. Unknown codes are ignored, a missing or empty list keeps all five, and saving settings keeps it.
+To limit the **Manuscript language** choices, add `"manuscriptLanguages": ["en", "ar", "tr"]` (any of `en`, `ar`, `tr`, `ku` for Kurdish Latin script, `ku-Arab` for Kurdish Arabic script). The list keeps your order, and its first language is the default on load and after **Clear entries**. Unknown codes and duplicates are ignored, a missing or empty list keeps all five, and saving settings keeps it.
 
 The same format works in hosted `journal-settings.json`. Existing settings files without translations continue to work. Imports are limited to 1 MB and translations are bounded to the corresponding field lengths; unsupported languages and translations without matching original wording are ignored. Report JSON keeps canonical manuscript selections, adds the translation snapshot in `journalTranslations`, and includes `sourceDescription` alongside each translated declaration description.
 

@@ -20,6 +20,6 @@ for (const value of [[], ['xx'], 'en', null, 42]) {
 test('A journal can limit manuscript languages in canonical order; invalid lists keep all five', async () => {
   const { MANUSCRIPT_LANGUAGES } = await import('../js/config.js');
   assert.deepEqual(normalizeConfig({}).manuscriptLanguages, MANUSCRIPT_LANGUAGES);
-  assert.deepEqual(normalizeConfig({manuscriptLanguages: ['tr', 'ku-Arab', 'xx', 'en']}).manuscriptLanguages, ['en', 'tr', 'ku-Arab']);
+  assert.deepEqual(normalizeConfig({manuscriptLanguages: ['tr', 'ku-Arab', 'xx', 'en', 'tr']}).manuscriptLanguages, ['tr', 'ku-Arab', 'en']);
   for (const value of [[], ['xx'], 'en', null]) assert.deepEqual(normalizeConfig({manuscriptLanguages: value}).manuscriptLanguages, ['en', 'ar', 'tr', 'ku', 'ku-Arab']);
 });

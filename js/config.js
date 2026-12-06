@@ -86,9 +86,10 @@ export function normalizeConfig(input = {}) {
   const offered = Array.isArray(input.interfaceLanguages) ? input.interfaceLanguages : INTERFACE_LANGUAGES;
   cfg.interfaceLanguages = INTERFACE_LANGUAGES.filter(code => offered.includes(code));
   if (!cfg.interfaceLanguages.length) cfg.interfaceLanguages = [...INTERFACE_LANGUAGES];
-  // Manuscript languages offered for keyword order and comparisons; same rules as above.
+  // Manuscript languages offered for keyword order and comparisons, in the journal's order:
+  // the first is the default. Unknown codes and duplicates are dropped.
   const accepted = Array.isArray(input.manuscriptLanguages) ? input.manuscriptLanguages : MANUSCRIPT_LANGUAGES;
-  cfg.manuscriptLanguages = MANUSCRIPT_LANGUAGES.filter(code => accepted.includes(code));
+  cfg.manuscriptLanguages = [...new Set(accepted.filter(code => MANUSCRIPT_LANGUAGES.includes(code)))];
   if (!cfg.manuscriptLanguages.length) cfg.manuscriptLanguages = [...MANUSCRIPT_LANGUAGES];
   // Bind translations to exact source wording so edits cannot reuse stale consent text.
   const sources = { name:[cfg.journalName], guidance:[cfg.extraGuidance], article:cfg.articleTypes,

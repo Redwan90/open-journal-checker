@@ -38,14 +38,19 @@ test('A hosted preset can limit manuscript languages; labels translate and Clear
   await page.route('**/journal-settings.json', route => route.fulfill({json: {journalName: 'Limited manuscripts', manuscriptLanguages: ['tr', 'en']}}));
   await page.goto('/open-journal-checker/');
   await expect(page.locator('#journal-name')).toHaveText('Limited manuscripts');
-  expect(await manuscriptValues(page)).toEqual(['en', 'tr']);
-  await page.locator('#manuscript-language').selectOption('tr');
-  await page.locator('#language').selectOption('ar');
-  await expect(page.locator('#manuscript-language option').first()).toHaveText('الإنجليزية');
+  // The journal's first-listed language is the default, in the journal's order.
+  expect(await manuscriptValues(page)).toEqual(['tr', 'en']);
   await expect(page.locator('#manuscript-language')).toHaveValue('tr');
+  await page.locator('#manuscript-language').selectOption('en');
+  await page.locator('#language').selectOption('ar');
+  await expect(page.locator('#manuscript-language option').last()).toHaveText('الإنجليزية');
+  await expect(page.locator('#manuscript-language')).toHaveValue('en');
   await page.locator('#open-settings').click();
   await page.locator('[type=submit]').click();
-  expect(await manuscriptValues(page)).toEqual(['en', 'tr']);
+  expect(await manuscriptValues(page)).toEqual(['tr', 'en']);
+  await expect(page.locator('#manuscript-language')).toHaveValue('en');
+  await page.locator('#clear').click();
+  await expect(page.locator('#manuscript-language')).toHaveValue('tr');
   expect(errors).toEqual([]);
 });
 

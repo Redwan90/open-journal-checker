@@ -101,15 +101,16 @@ function renderLanguageChoices() {
   select.value = language;
 }
 // Offer only the manuscript languages the journal configured, keeping each option's translated label.
-let allManuscriptChoices = null;
+let allManuscriptChoices = null, manuscriptChosen = false;
 function renderManuscriptChoices() {
   const select = $('manuscript-language'); if (!select.options) return;
   allManuscriptChoices ??= [...select.options];
   const offered = config.manuscriptLanguages, current = select.value;
-  const kept = allManuscriptChoices.filter(o => offered.includes(o.value));
+  const kept = offered.map(code => allManuscriptChoices.find(o => o.value === code));
   kept.forEach(o => { o.textContent = label(o.dataset.i18n); });
   select.replaceChildren(...kept);
-  select.value = offered.includes(current) ? current : offered[0];
+  // Keep an author's own choice; otherwise use the journal's default (first listed).
+  select.value = manuscriptChosen && offered.includes(current) ? current : offered[0];
 }
 function renderJournal() {
   if (!config.interfaceLanguages.includes(language)) { updateLanguage(config.interfaceLanguages[0]); return; }
@@ -392,13 +393,14 @@ function clearEntries() {
   invalidateFile();
   ['title','abstract','keywords'].forEach(id=>{ $(id).value=''; });
   ['article-type','subject'].forEach(id=>{ $(id).value=''; });
-  $('manuscript-language').value = config.manuscriptLanguages?.[0] || 'en';
+  $('manuscript-language').value = config.manuscriptLanguages?.[0] || 'en'; manuscriptChosen = false;
   $('manuscript-file').value = ''; confirmationSet.clear(); renderConfirmations();
   fileSummary=null;fileDescription=null;checkedDoi=null;$('file-info').className='file-empty';$('file-info').textContent=label('fileIdle');$('doi-zone').hidden=true; update();flash(label('cleared'));
 }
 function attach() {
   ['title','abstract','keywords'].forEach(id=> $(id).addEventListener('input',update));
   ['article-type','subject','manuscript-language'].forEach(id=>$(id).addEventListener('change',update));
+  $('manuscript-language').addEventListener('change',()=>{ manuscriptChosen = true; });
   $('language').addEventListener('change',e=>updateLanguage(e.target.value));
   $('manuscript-file').addEventListener('change',onUpload);
   $('verify-doi').addEventListener('click',verifyDoi);
