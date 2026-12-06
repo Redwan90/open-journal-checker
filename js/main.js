@@ -24,6 +24,7 @@ function persistConfig(remove = false) {
 let config;
 try { config = normalizeConfig(JSON.parse(storedConfig() || '{}')); } catch { config = normalizeConfig(); }
 let configRevision = 0;
+let hostedRevision = -1; // Revision produced by the startup hosted-preset load, if any.
 let language = 'en';
 let ocrController = null, ocrFile = null, ocrStatus = null, ocrProgress = null;
 let fileSummary = null;
@@ -83,11 +84,17 @@ function setLink(id, url) {
   const a = $(id); const safe = urlSafe(url); a.hidden = !safe;
   if (safe) a.href = safe; else a.removeAttribute('href');
 }
+// The journal name links back to the journal; without a safe URL it stays plain text.
+function setJournalHome(url) {
+  const a = $('journal-website'); const safe = urlSafe(url);
+  if (safe) { a.href = safe; a.title = label('journalWebsiteLabel').replace('↗', '').trim(); }
+  else { a.removeAttribute('href'); a.removeAttribute('title'); }
+}
 function renderJournal() {
   document.documentElement.style.setProperty('--accent', config.accent);
   $('journal-name').textContent = journalLabel('name', config.journalName);
   $('guidance').textContent = journalLabel('guidance', config.extraGuidance);
-  setLink('journal-website', config.journalWebsite);
+  setJournalHome(config.journalWebsite);
   setLink('guidelines-url', config.guidelinesUrl);
   setLink('submission-url', config.submissionUrl);
   $('title-max').textContent = config.titleMaxWords;
@@ -390,7 +397,15 @@ function attach() {
     if ($('journal-translations').open) { captureTranslations(); renderTranslationFields(); }
   });
   $('config-export').addEventListener('click',()=>download('journal-settings.json',JSON.stringify(config,null,2),'application/json'));
-  $('config-reset').addEventListener('click',()=>{ replaceConfig(DEFAULT_CONFIG); const saved=persistConfig(true); openSettings(); renderJournal();update();flash(label(saved ? 'reset' : 'storageUnavailable'),!saved); });
+  $('config-reset').addEventListener('click',async()=>{
+    // Reset returns to the host-provided journal preset when one is deployed, otherwise to the demo.
+    const revision = configRevision;
+    const hosted = await fetchHostedConfig();
+    // A save, import or reset made while the preset was loading is newer; keep it.
+    // The startup hosted load is the only change a pending reset may pass over.
+    if (revision !== configRevision && configRevision !== hostedRevision) return;
+    replaceConfig(hosted || DEFAULT_CONFIG); const saved=persistConfig(true); openSettings(); renderJournal();update();flash(label(saved ? 'reset' : 'storageUnavailable'),!saved);
+  });
   $('config-import-trigger').addEventListener('click',()=>$('config-import').click());
   $('config-import').addEventListener('change',async e=>{
     const file=e.target.files?.[0];if(!file)return;
@@ -399,16 +414,23 @@ function attach() {
     } catch(err){flash(label(err.code === 'configTooLarge' ? 'configTooLarge' : 'invalidConfig'),true)}finally{e.target.value='';}
   });
 }
+// Returns the host-provided journal preset, or null when none is deployed.
+async function fetchHostedConfig() {
+  try {
+    const response = await fetch('./journal-settings.json', { cache: 'no-store' });
+    if (!response.ok) return null;
+    const hosted = await response.json();
+    normalizeConfig(hosted); // Reject an invalid preset here so callers fall back safely.
+    return hosted;
+  } catch { return null; /* No usable hosted configuration; use the built-in demo. */ }
+}
 async function loadHostedConfig() {
   if (storedConfig()) return; // Local editor overrides a deployed preset.
   const revision = configRevision;
-  try {
-    const response = await fetch('./journal-settings.json', { cache: 'no-store' });
-    if (!response.ok) return;
-    const hosted = await response.json();
-    if (revision !== configRevision || storedConfig()) return;
-    replaceConfig(hosted);
-    renderJournal(); update();
-  } catch { /* Static host has no JSON configuration; use the built-in demo. */ }
+  const hosted = await fetchHostedConfig();
+  if (!hosted || revision !== configRevision || storedConfig()) return;
+  replaceConfig(hosted);
+  hostedRevision = configRevision;
+  renderJournal(); update();
 }
 attach(); updateLanguage('en'); loadHostedConfig();

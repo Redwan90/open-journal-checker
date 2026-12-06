@@ -66,10 +66,17 @@ test('Importing configuration clears checked declarations',async()=>{
   assert.equal(a.run('config.confirmations[0]'),'New declaration');
 });
 
-test('Resetting configuration clears checked declarations',()=>{
-  const a=app(); a.seed(); a.node('config-reset').listeners.click();
+test('Resetting configuration clears checked declarations',async()=>{
+  const a=app(); a.seed(); await a.node('config-reset').listeners.click();
   assert.equal(a.confirmed(),0);
   assert.equal(a.run('config.confirmations[0]'),DEFAULT_CONFIG.confirmations[0]);
+});
+
+test('Resetting restores the hosted journal preset when one is deployed',async()=>{
+  const a=app(async()=>({ok:true,json:async()=>({confirmations:['Hosted declaration']})})); a.seed();
+  await a.node('config-reset').listeners.click();
+  assert.equal(a.confirmed(),0);
+  assert.equal(a.run('config.confirmations[0]'),'Hosted declaration');
 });
 
 test('Hosted configuration clears confirmations made before loading finished',async()=>{
@@ -96,20 +103,56 @@ test('Language switching preserves existing confirmations',()=>{
   assert.equal(a.confirmed(),2);
 });
 
-for(const action of ['save','import','reset']) {
+for(const action of ['save','import']) {
   test(`Late hosted JSON cannot overwrite a local ${action} or renewed confirmation`,async()=>{
     let resolve;
     const pending=new Promise(r=>{resolve=r;});
     const a=app(async()=>({ok:true,json:()=>pending})); a.seed();
     const loading=a.run('loadHostedConfig()'); await Promise.resolve();
     if(action==='save') a.save(['Local declaration']);
-    else if(action==='reset') a.node('config-reset').listeners.click();
     else await a.node('config-import').listeners.change({target:{files:[{size:50,text:async()=>'{"confirmations":["Imported declaration"]}'}],value:'config.json'}});
     const expected=a.run('config.confirmations[0]');
     a.run('confirmationSet.add(0)');
     resolve({confirmations:['Stale hosted declaration']}); await loading;
     assert.equal(a.run('config.confirmations[0]'),expected);
     assert.equal(a.confirmed(),1);
+  });
+}
+
+test('Reset during hosted loading applies the hosted preset and requires renewed confirmation',async()=>{
+  let resolve;
+  const pending=new Promise(r=>{resolve=r;});
+  const a=app(async()=>({ok:true,json:()=>pending})); a.seed();
+  const loading=a.run('loadHostedConfig()'); await Promise.resolve();
+  const resetting=a.node('config-reset').listeners.click();
+  a.run('confirmationSet.add(0)');
+  resolve({confirmations:['Hosted declaration']}); await loading; await resetting;
+  assert.equal(a.run('config.confirmations[0]'),'Hosted declaration');
+  assert.equal(a.confirmed(),0);
+});
+
+test('A pending reset does not overwrite a newer save or import',async()=>{
+  for(const action of ['save','import']) {
+    let resolve;
+    const pending=new Promise(r=>{resolve=r;});
+    const a=app(async()=>({ok:true,json:()=>pending})); a.seed();
+    const resetting=a.node('config-reset').listeners.click(); await Promise.resolve();
+    if(action==='save') a.save(['Local declaration']);
+    else await a.node('config-import').listeners.change({target:{files:[{size:50,text:async()=>'{"confirmations":["Imported declaration"]}'}],value:'config.json'}});
+    const expected=a.run('config.confirmations[0]');
+    resolve({confirmations:['Hosted declaration']}); await resetting;
+    assert.equal(a.run('config.confirmations[0]'),expected,action);
+  }
+});
+
+for(const invalid of [[], 'text', 42]) {
+  test(`Invalid hosted configuration ${JSON.stringify(invalid)} falls back to the demo without breaking Reset or startup`,async()=>{
+    const a=app(async()=>({ok:true,json:async()=>invalid})); a.seed();
+    await a.run('loadHostedConfig()');
+    assert.equal(a.run('config.confirmations[0]'),'Original declaration');
+    await a.node('config-reset').listeners.click();
+    assert.equal(a.confirmed(),0);
+    assert.equal(a.run('config.confirmations[0]'),DEFAULT_CONFIG.confirmations[0]);
   });
 }
 
