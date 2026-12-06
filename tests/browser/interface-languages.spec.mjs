@@ -1,0 +1,32 @@
+import { test, expect } from '@playwright/test';
+
+const optionValues = page => page.locator('#language option').evaluateAll(options => options.map(o => o.value));
+
+test('A hosted preset can remove an interface language and saving keeps the choice', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/journal-settings.json', route => route.fulfill({json: {journalName: 'Limited languages', interfaceLanguages: ['en', 'ar', 'tr']}}));
+  await page.goto('/open-journal-checker/');
+  await expect(page.locator('#journal-name')).toHaveText('Limited languages');
+  expect(await optionValues(page)).toEqual(['en', 'ar', 'tr']);
+  await page.locator('#language').selectOption('ar');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await page.locator('#open-settings').click();
+  await page.locator('[type=submit]').click();
+  expect(await optionValues(page)).toEqual(['en', 'ar', 'tr']);
+  await expect(page.locator('#language')).toHaveValue('ar');
+  expect(errors).toEqual([]);
+});
+
+test('A single interface language hides the menu and switches to that language', async ({page}) => {
+  await page.route('**/journal-settings.json', route => route.fulfill({json: {interfaceLanguages: ['tr']}}));
+  await page.goto('/open-journal-checker/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
+  await expect(page.locator('#language')).toBeHidden();
+});
+
+test('Without the setting all four interface languages remain', async ({page}) => {
+  await page.goto('/open-journal-checker/');
+  await expect(page.locator('#journal-name')).toHaveText('Open Journal Demo');
+  expect(await optionValues(page)).toEqual(['en', 'ar', 'ku', 'tr']);
+  await expect(page.locator('#language')).toBeVisible();
+});

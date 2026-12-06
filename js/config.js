@@ -1,6 +1,8 @@
 // Copyright 2026 Ridwan Shamoun. Licensed under the Apache License, Version 2.0.
+export const INTERFACE_LANGUAGES = Object.freeze(['en', 'ar', 'ku', 'tr']);
 export const DEFAULT_CONFIG = Object.freeze({
   schemaVersion: 1,
+  interfaceLanguages: INTERFACE_LANGUAGES,
   translations: {},
   journalName: 'Open Journal Demo',
   journalShortName: 'OJD',
@@ -78,6 +80,10 @@ export function normalizeConfig(input = {}) {
     .map(s => str(s, '', 300)).filter(Boolean).slice(0, 20);
   if (!cfg.confirmations.length) cfg.confirmations = [...DEFAULT_CONFIG.confirmations];
   cfg.extraGuidance = str(input.extraGuidance, DEFAULT_CONFIG.extraGuidance, 1500);
+  // Interface languages a journal offers; unknown codes are ignored and an empty list means all.
+  const offered = Array.isArray(input.interfaceLanguages) ? input.interfaceLanguages : INTERFACE_LANGUAGES;
+  cfg.interfaceLanguages = INTERFACE_LANGUAGES.filter(code => offered.includes(code));
+  if (!cfg.interfaceLanguages.length) cfg.interfaceLanguages = [...INTERFACE_LANGUAGES];
   // Bind translations to exact source wording so edits cannot reuse stale consent text.
   const sources = { name:[cfg.journalName], guidance:[cfg.extraGuidance], article:cfg.articleTypes,
     subject:cfg.subjects.map(s => s.name), confirmation:cfg.confirmations };
